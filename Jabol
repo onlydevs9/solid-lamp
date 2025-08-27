@@ -1,0 +1,157 @@
+-- LocalScript (ilagay sa StarterGui)
+local TweenService = game:GetService("TweenService")
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Remove old GUI
+if playerGui:FindFirstChild("ScriptGUI") then
+	playerGui.ScriptGUI:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ScriptGUI"
+screenGui.Parent = playerGui
+
+-- Helper: Pet bounce + glow
+local function animatePet(pet)
+	local tween = TweenService:Create(pet, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1, true),
+		{Position = pet.Position + UDim2.new(0,0,0,-0.02)})
+	tween:Play()
+	local glow = Instance.new("UIStroke")
+	glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	glow.Color = Color3.fromRGB(255,255,0)
+	glow.Thickness = 2
+	glow.Transparency = 0.5
+	glow.Parent = pet
+end
+
+local function fadeIn(obj, time)
+	obj.Visible = true
+	local tween = TweenService:Create(obj, TweenInfo.new(time), {TextTransparency = 0})
+	tween:Play()
+end
+
+local function fadeOut(obj, time)
+	local tween = TweenService:Create(obj, TweenInfo.new(time), {TextTransparency = 1})
+	tween:Play()
+	tween.Completed:Wait()
+	obj.Visible = false
+end
+
+-- Function to create a slide
+local function createSlide(text, bgColor, petIds, buttonText)
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(0.8,0,0.6,0)
+	frame.Position = UDim2.new(0.1,0,0.2,0)
+	frame.BackgroundColor3 = bgColor
+	frame.BorderSizePixel = 0
+	frame.ClipsDescendants = true
+	frame.Visible = false
+	frame.Parent = screenGui
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0,25)
+	corner.Parent = frame
+
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,bgColor), ColorSequenceKeypoint.new(1, Color3.fromRGB(255,255,255))})
+	gradient.Rotation = 45
+	gradient.Parent = frame
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(0.95,0,0.7,0)
+	label.Position = UDim2.new(0.025,0,0.1,0)
+	label.Text = text
+	label.TextScaled = false
+	label.TextSize = 45
+	label.TextWrapped = true
+	label.Font = Enum.Font.GothamBold
+	label.TextStrokeTransparency = 0.5
+	label.TextColor3 = Color3.fromRGB(34,139,34)
+	label.BackgroundTransparency = 1
+	label.Visible = true
+	label.Parent = frame
+
+	local button
+	if buttonText then
+		button = Instance.new("TextButton")
+		button.Size = UDim2.new(0.35,0,0.15,0)
+		button.Position = UDim2.new(0.325,0,0.8,0)
+		button.Text = buttonText
+		button.Font = Enum.Font.GothamBold
+		button.TextSize = 35
+		button.BackgroundColor3 = Color3.fromRGB(144,238,144)
+		button.TextColor3 = Color3.fromRGB(34,139,34)
+		button.BorderSizePixel = 0
+		button.ZIndex = 10
+		button.Parent = frame
+	end
+
+	for i,id in ipairs(petIds or {}) do
+		local pet = Instance.new("ImageLabel")
+		pet.Size = UDim2.new(0.15,0,0.15,0)
+		pet.Position = UDim2.new(0.1*i,0,0.05,0)
+		pet.Image = id
+		pet.BackgroundTransparency = 1
+		pet.ZIndex = 5
+		pet.Parent = frame
+		animatePet(pet)
+	end
+
+	return frame, label, button
+end
+
+-- Replace with your Roblox asset IDs
+local kitsuneId = "rbxassetid://INSERT_KITSUNE_ID"
+local dragonId = "rbxassetid://INSERT_DRAGON_ID"
+local flyId = "rbxassetid://INSERT_FLY_ID"
+local raccoonId = "rbxassetid://INSERT_RACCOON_ID"
+
+-- Slides
+local slide0, text0, button0 = createSlide("🌱 WELCOME TO BRIX HUB SCRIPT! 🌸", Color3.fromRGB(200,255,200), {kitsuneId,raccoonId}, "Next")
+local slide1, text1, button1 = createSlide("⚠️ Warning: This script may not work in KRNL. Use Arceus X or others!", Color3.fromRGB(255,250,205), {dragonId,flyId}, "Next")
+local slide2, text2, button2 = createSlide("🌿 DELTA SETTINGS:\n1. Disable Anti-Scam\n2. Disable Verify Teleport", Color3.fromRGB(245,255,250), {kitsuneId,dragonId}, "Next")
+local slide3, text3, button3 = createSlide("🌸 RE-EXECUTE THE SCRIPT TO WORK PROPERLY\nDONE", Color3.fromRGB(224,255,255), {raccoonId,flyId}, "Next")
+
+-- LOADING slide (static)
+local slide4 = Instance.new("Frame")
+slide4.Size = UDim2.new(0.8,0,0.6,0)
+slide4.Position = UDim2.new(0.1,0,0.2,0)
+slide4.BackgroundColor3 = Color3.fromRGB(200,230,255)
+slide4.BorderSizePixel = 0
+slide4.ClipsDescendants = true
+slide4.Visible = false
+slide4.Parent = screenGui
+
+local corner4 = Instance.new("UICorner")
+corner4.CornerRadius = UDim.new(0,25)
+corner4.Parent = slide4
+
+local text4 = Instance.new("TextLabel")
+text4.Size = UDim2.new(0.95,0,0.25,0)
+text4.Position = UDim2.new(0.025,0,0.05,0)
+text4.Text = "⏳ LOADING..."
+text4.TextScaled = true
+text4.Font = Enum.Font.GothamBold
+text4.TextColor3 = Color3.fromRGB(34,139,34)
+text4.BackgroundTransparency = 1
+text4.Parent = slide4
+
+-- Show first slide
+slide0.Visible = true
+fadeIn(text0,0.5)
+
+-- Navigation
+local function slideNext(currentSlide, nextSlide, textLabel, button)
+	button.MouseButton1Click:Connect(function()
+		fadeOut(textLabel,0.5)
+		currentSlide.Visible = false
+		nextSlide.Visible = true
+		fadeIn(nextSlide:FindFirstChildOfClass("TextLabel"),0.5)
+	end)
+end
+
+slideNext(slide0, slide1, text0, button0)
+slideNext(slide1, slide2, text1, button1)
+slideNext(slide2, slide3, text2, button2)
+slideNext(slide3, slide4, text3, button3)
